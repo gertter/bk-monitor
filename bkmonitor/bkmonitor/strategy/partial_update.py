@@ -173,6 +173,8 @@ class StrategyConfigUpdater:
         strategy_serializer = Strategy.Serializer(data=strategy_dict)
         strategy_serializer.is_valid(raise_exception=True)
 
+        candidate._mark_new_kpi_routes(reuse_positionally=False)
+
         plan = StrategyConfigPatch(current=current, candidate=candidate)
         cls._fill_strategy_changes(plan, validated_patch)
         cls._fill_item_changes(plan, validated_patch)
@@ -376,7 +378,7 @@ class StrategyConfigUpdater:
                 ):
                     change.fields.add(field_name)
             # 查询配置保留顺序语义；算法和检测配置按无序集合比较，数据库 ID 不参与内容比较。
-            if "query_configs" in item_patch and (
+            if (
                 [cls._without_id(config.to_dict()) for config in current_item.query_configs]
             ) != ([cls._without_id(config.to_dict()) for config in candidate_item.query_configs]):
                 change.query_configs = True
